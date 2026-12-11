@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Restaurant Floor Plan, Seating &amp; Restroom Code Calculator (IBC/IPC/ADA)</title>
+  <meta name="description" content="Free open-source IBC, IPC, and ADA restaurant seating capacity, restroom fixture, kitchen split, and aisle clearance calculator." />
+  <style>
+    :root { --bg:#f8f7f3; --card:#ffffff; --ink:#171816; --muted:#575b53; --line:#dddfd7; --accent:#185a37; --accent-soft:#e8f3ec; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#121412; --card:#1a1d1a; --ink:#eff2ec; --muted:#9ea69a; --line:#2d332d; --accent:#4cb77b; --accent-soft:#192d22; } }
+    * { box-sizing: border-box; }
+    body { margin:0; font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--ink); }
+    main { max-width: 1020px; margin: 0 auto; padding: 36px 20px 64px; }
+    header { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap; border-bottom:1px solid var(--line); padding-bottom:20px; margin-bottom:28px; }
+    h1 { font-size: clamp(26px, 4vw, 38px); line-height:1.12; letter-spacing:-0.025em; margin:0 0 8px; }
+    .sub { margin:0; color:var(--muted); max-width:660px; font-size:15px; }
+    .nav-links { display:flex; gap:14px; font-size:14px; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .layout { display:grid; grid-template-columns: 330px 1fr; gap:24px; align-items:start; }
+    @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
+    .panel { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; }
+    .field { margin-bottom:16px; }
+    label { display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:var(--ink); }
+    input[type="number"], select { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); font:inherit; }
+    .check { display:flex; align-items:center; gap:8px; font-size:14px; cursor:pointer; }
+    .kpis { display:grid; grid-template-columns: repeat(4, 1fr); gap:12px; margin-bottom:20px; }
+    @media (max-width: 640px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    .kpi { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+    .kpi span { display:block; font-size:12px; color:var(--muted); margin-bottom:4px; }
+    .kpi strong { font-size:26px; letter-spacing:-0.02em; color:var(--ink); }
+    .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+    @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+    h2 { font-size:16px; margin:0 0 12px; letter-spacing:-0.01em; }
+    dl { margin:0; display:grid; grid-template-columns: 1fr auto; gap:8px 16px; font-size:14px; }
+    dt { color:var(--muted); }
+    dd { margin:0; font-weight:600; text-align:right; }
+    .note { margin-top:12px; padding:12px 14px; background:var(--accent-soft); border-radius:10px; font-size:13px; color:var(--ink); }
+    .bar { height:14px; border-radius:999px; overflow:hidden; display:flex; background:var(--line); margin:10px 0 8px; }
+    .bar-foh { background:var(--accent); }
+    .bar-boh { background:#8a9486; }
+    .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+    button { font:inherit; font-size:14px; font-weight:600; padding:10px 14px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
+    button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+    footer { margin-top:36px; padding-top:18px; border-top:1px solid var(--line); font-size:13px; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Restaurant Floor Plan &amp; Code Calculator</h1>
+        <p class="sub">Instant IBC Table 1004.5 seating occupancy, IPC Table 403.1 restroom fixtures, ADA accessibility, and FOH/BOH space split before you sign a lease.</p>
+      </div>
+      <div class="nav-links">
+        <a href="https://github.com/codeaustral-oss/restaurant-floorplan-calc">GitHub (MIT)</a>
+        <a href="https://github.com/codeaustral-oss/restaurant-code-standards">Code Dataset</a>
+        <a href="https://wobistro.com/">Open 3D Planner →</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="panel" aria-label="Inputs">
+        <h2>Space Parameters</h2>
+        <div class="field">
+          <label for="sqFt">Indoor Total Area (sq ft)</label>
+          <input id="sqFt" type="number" min="300" max="30000" step="100" value="2400" />
+        </div>
+        <div class="field">
+          <label for="concept">Restaurant Concept</label>
+          <select id="concept">
+            <option value="casual_dining">Casual Full-Service (60/40 · 15 sf/seat)</option>
+            <option value="fine_dining">Fine Dining (62/38 · 20 sf/seat)</option>
+            <option value="fast_casual">Fast Casual (58/42 · 13 sf/seat)</option>
+            <option value="cafe_bakery">Café / Bakery (64/36 · 14 sf/seat)</option>
+            <option value="cocktail_bar">Cocktail Bar / Taproom (72/28 · 11 sf/seat)</option>
+            <option value="qsr_counter">Counter / QSR (45/55 · 12 sf/seat)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="patio">Outdoor Patio Area (sq ft)</label>
+          <input id="patio" type="number" min="0" max="15000" step="50" value="0" />
+        </div>
+        <div class="field">
+          <label for="check">Average Check (USD)</label>
+          <input id="check" type="number" min="5" max="500" step="1" value="32" />
+        </div>
+        <div class="field">
+          <label class="check"><input id="alcohol" type="checkbox" checked /> Serves alcohol / dedicated bar seating</label>
+        </div>
+        <div class="actions">
+          <button id="exportJson" class="primary" type="button">Download JSON Spec</button>
+          <button id="printBtn" type="button">Print Spec Sheet</button>
+        </div>
+      </section>
+
+      <div>
+        <div class="kpis">
+          <div class="kpi"><span>Total Seats</span><strong id="kSeats">—</strong></div>
+          <div class="kpi"><span>IBC Occupant Load</span><strong id="kOcc">—</strong></div>
+          <div class="kpi"><span>Restroom Stalls</span><strong id="kWc">—</strong></div>
+          <div class="kpi"><span>Peak Rev / Hr</span><strong id="kRev">—</strong></div>
+        </div>
+
+        <div class="panel" style="margin-bottom:16px;">
+          <h2>Front-of-House vs. Kitchen Split</h2>
+          <div class="bar"><div id="barFoh" class="bar-foh"></div><div id="barBoh" class="bar-boh"></div></div>
+          <dl>
+            <dt>Front-of-House (FOH)</dt><dd id="aFoh">—</dd>
+            <dt>Net Seating Area (~75% FOH)</dt><dd id="aNet">—</dd>
+            <dt>Back-of-House / Kitchen (BOH)</dt><dd id="aBoh">—</dd>
+            <dt>Outdoor Patio</dt><dd id="aPatio">—</dd>
+          </dl>
+        </div>
+
+        <div class="grid2">
+          <div class="panel">
+            <h2>Seating &amp; ADA Breakdown</h2>
+            <dl>
+              <dt>Dining Table Seats</dt><dd id="sTables">—</dd>
+              <dt>Bar / Counter Seats</dt><dd id="sBar">—</dd>
+              <dt>Patio Seats</dt><dd id="sPatio">—</dd>
+              <dt>ADA Accessible Seats (≥5%)</dt><dd id="sAda">—</dd>
+              <dt>Peak Covers / Hour (80% occ)</dt><dd id="sCovers">—</dd>
+            </dl>
+          </div>
+          <div class="panel">
+            <h2>IPC Restrooms &amp; Clearances</h2>
+            <dl>
+              <dt>Men's Water Closets</dt><dd id="rMen">—</dd>
+              <dt>Women's Water Closets</dt><dd id="rWomen">—</dd>
+              <dt>Lavatories (Total Sinks)</dt><dd id="rLav">—</dd>
+              <dt>ADA Path / Service Aisle</dt><dd>36" / 42"</dd>
+              <dt>Kitchen Cookline Aisle</dt><dd>48" min</dd>
+            </dl>
+            <div class="note" id="rNote">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <span>MIT Open Source · Verify final plans with your local Authority Having Jurisdiction (AHJ).</span>
+      <span>Built by <a href="https://codeaustral.com/">CodeAustral</a> · Walk through your space in 3D at <a href="https://wobistro.com/">Wobistro</a></span>
+    </footer>
+  </main>
+
+  <script type="module">
+    import { calculateRestaurantPlan } from './src/calc.mjs';
+    const $ = id => document.getElementById(id);
+    let latest = null;
+    function render() {
+      latest = calculateRestaurantPlan({
+        totalSqFt: Number($('sqFt').value),
+        concept: $('concept').value,
+        patioSqFt: Number($('patio').value),
+        avgCheckUsd: Number($('check').value),
+        servesAlcohol: $('alcohol').checked,
+      });
+      $('kSeats').textContent = latest.seating.totalSeats;
+      $('kOcc').textContent = latest.ibc.totalOccupantLoad;
+      $('kWc').textContent = latest.restrooms.singleUnisexAllowed
+        ? '1 Unisex'
+        : `${latest.restrooms.maleWaterClosets + latest.restrooms.femaleWaterClosets} (${latest.restrooms.maleWaterClosets}M/${latest.restrooms.femaleWaterClosets}F)`;
+      $('kRev').textContent = '$' + latest.operations.estPeakHourlyRevUsd.toLocaleString();
+      $('barFoh').style.width = latest.areas.fohPercent + '%';
+      $('barBoh').style.width = latest.areas.bohPercent + '%';
+      $('aFoh').textContent = `${latest.areas.fohSqFt.toLocaleString()} sq ft (${latest.areas.fohPercent}%)`;
+      $('aNet').textContent = `${latest.areas.netDiningSqFt.toLocaleString()} sq ft`;
+      $('aBoh').textContent = `${latest.areas.bohSqFt.toLocaleString()} sq ft (${latest.areas.bohPercent}%)`;
+      $('aPatio').textContent = `${latest.areas.patioSqFt.toLocaleString()} sq ft`;
+      $('sTables').textContent = latest.seating.diningTableSeats;
+      $('sBar').textContent = latest.seating.barSeats;
+      $('sPatio').textContent = latest.seating.patioSeats;
+      $('sAda').textContent = latest.seating.adaAccessibleSeats;
+      $('sCovers').textContent = latest.operations.peakCoversPerHour;
+      $('rMen').textContent = latest.restrooms.singleUnisexAllowed ? 'Shared unisex' : latest.restrooms.maleWaterClosets;
+      $('rWomen').textContent = latest.restrooms.singleUnisexAllowed ? 'Shared unisex' : latest.restrooms.femaleWaterClosets;
+      $('rLav').textContent = latest.restrooms.lavatories;
+      $('rNote').textContent = latest.restrooms.note;
+    }
+    ['sqFt', 'concept', 'patio', 'check', 'alcohol'].forEach(id => $(id).addEventListener('input', render));
+    $('exportJson').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(latest, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `restaurant-plan-${latest.inputs.totalSqFt}sqft.json`;
+      a.click();
+    });
+    $('printBtn').addEventListener('click', () => window.print());
+    render();
+  </script>
+</body>
+</html>

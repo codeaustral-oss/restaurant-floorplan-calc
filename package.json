@@ -1,0 +1,19 @@
+{
+  "name": "restaurant-floorplan-calc",
+  "version": "1.0.0",
+  "description": "Free open-source IBC/IPC/ADA restaurant seating capacity, restroom fixture, FOH/BOH space split & peak revenue calculator with live browser app.",
+  "type": "module",
+  "exports": {
+    ".": "./src/calc.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "license": "MIT",
+  "author": "CodeAustral LLC <hello@codeaustral.com> (https://codeaustral.com/)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/codeaustral-oss/restaurant-floorplan-calc.git"
+  },
+  "homepage": "https://codeaustral-oss.github.io/restaurant-floorplan-calc/"
+}
