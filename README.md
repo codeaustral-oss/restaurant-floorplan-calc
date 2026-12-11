@@ -1,5 +1,7 @@
 # Restaurant Floor Plan, Seating & Restroom Code Calculator
 
+[![CI](https://github.com/codeaustral-oss/restaurant-floorplan-calc/actions/workflows/ci.yml/badge.svg)](https://github.com/codeaustral-oss/restaurant-floorplan-calc/actions/workflows/ci.yml)
+
 > **Live Web App (Free, Zero Login):** https://codeaustral-oss.github.io/restaurant-floorplan-calc/
 
 An open-source, zero-dependency browser calculator and JavaScript engine for hospitality founders, architects, and kitchen planners checking **IBC Table 1004.5** seating occupancy, **IPC Table 403.1** restroom fixtures, **ADA 2010** accessible seating & aisle clearances, and **Front-of-House / Kitchen space splits** before signing a commercial lease.
